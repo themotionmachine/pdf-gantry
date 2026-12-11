@@ -16,7 +16,7 @@ class RawChunk:
 
 # Sentence-ending patterns for splitting
 _SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z"\(])')
-_HEADER_PATTERN = re.compile(r'^(#{2,3})\s+(.+)$', re.MULTILINE)
+_HEADER_PATTERN = re.compile(r'^(#{2,3})[ \t]+(\S.*)$', re.MULTILINE)
 _TABLE_LINE = re.compile(r'^\|.*\|$')
 
 
