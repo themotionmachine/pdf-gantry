@@ -138,3 +138,30 @@ Content B here.
     headers = [c.section_header for c in chunks]
     assert "Subsection A" in headers
     assert "Subsection B" in headers
+
+
+def test_empty_heading_mark_does_not_swallow_next_paragraph():
+    """A bare ## line is not a heading; the paragraph after it stays chunk text."""
+    body = "This body paragraph follows an empty heading mark and must be kept."
+    for mark in ("##", "## ", "###", "##\t"):
+        text = f"## Background\n\nOpening paragraph of the section.\n\n{mark}\n{body}\n"
+        chunks = chunk_markdown(text, max_chars=5000, min_chars=10)
+        assert any(body in c.text for c in chunks), repr(mark)
+        assert all(c.section_header == "Background" for c in chunks), repr(mark)
+
+
+def test_heading_text_on_its_own_line_still_splits():
+    """A mark with text on the same line is still a heading."""
+    text = "Preamble text.\n\n## Methods\nMethods body.\n"
+    chunks = chunk_markdown(text, max_chars=5000, min_chars=10)
+    methods = [c for c in chunks if c.section_header == "Methods"]
+    assert [c.text for c in methods] == ["Methods body."]
+
+
+def test_empty_heading_mark_before_blank_line_keeps_paragraph_in_its_section():
+    """The P3 corpus case: '### ' then a blank line, then a body paragraph."""
+    md = ("## First\n\nBody one.\n\n### \n\nThis paragraph is lost.\n\n"
+          "## Second\n\nBody two.")
+    chunks = chunk_markdown(md, max_chars=5000, min_chars=10)
+    assert [c.section_header for c in chunks] == ["First", "Second"]
+    assert "This paragraph is lost." in chunks[0].text
